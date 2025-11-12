@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Loyalitas Pelanggan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --success-color: #1cc88a;
+            --info-color: #36b9cc;
+            --warning-color: #f6c23e;
+            --danger-color: #e74a3b;
+            --light-color: #f8f9fc;
+            --dark-color: #5a5c69;
+        }
+        
+        body {
+            background-color: #f8f9fc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .sidebar {
+            background-color: var(--primary-color);
+            min-height: 100vh;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 0.35rem;
+            margin: 0.2rem 0;
+        }
+        
+        .sidebar .nav-link:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #e3e6f0;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .mission-item {
+            padding: 1rem;
+            border-radius: 0.35rem;
+            margin-bottom: 0.75rem;
+            background-color: white;
+            border: 1px solid #e3e6f0;
+            transition: all 0.3s;
+        }
+        
+        .mission-item:hover {
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .mission-item.completed {
+            background-color: #f0fff4;
+            border-color: var(--success-color);
+        }
+        
+        .badge-points {
+            background-color: var(--info-color);
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.35rem;
+            font-weight: 600;
+        }
+        
+        .points-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .main-content {
+            padding: 2rem;
+        }
+        
+        .login-container {
+            max-width: 450px;
+            margin: 100px auto;
+        }
+        
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #2e59d9;
+            border-color: #2653d4;
+        }
+        
+        .mission-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 1rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .icon-instagram {
+            background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+        }
+        
+        .icon-google {
+            background-color: #4285F4;
+        }
+        
+        .icon-game {
+            background-color: var(--warning-color);
+        }
+        
+        .icon-purchase {
+            background-color: var(--success-color);
+        }
+        
+        .icon-refer {
+            background-color: var(--danger-color);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: white;
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-check-circle-fill text-success me-2"></i>
+            <span id="notificationText"></span>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="container">
+        <div class="login-container">
+            <div class="card">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h1 class="h4 text-gray-900 mb-2">Sistem Manajemen Loyalitas</h1>
+                        <p class="mb-4">Silakan login untuk melanjutkan</p>
+                    </div>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userType" class="form-label">Login Sebagai</label>
+                            <select class="form-select" id="userType">
+                                <option value="admin">Admin</option>
+                                <option value="customer">Customer</option>
+                            </select>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom">Login</button>
+                        </div>
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">Demo: Gunakan username "admin" dengan password "admin123" untuk login sebagai admin</small><br>
+                            <small class="text-muted">Demo: Gunakan username "customer1" dengan password "customer123" untuk login sebagai customer</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="hidden">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2 sidebar p-0">
+                    <div class="brand-logo">
+                        <i class="bi bi-award-fill me-2"></i>Loyalty System
+                    </div>
+                    <nav class="nav flex-column p-3">
+                        <a class="nav-link active" href="#" id="dashboardLink">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                        <a class="nav-link" href="#" id="customersLink">
+                            <i class="bi bi-people-fill me-2"></i>Pelanggan
+                        </a>
+                        <a class="nav-link" href="#" id="missionsLink">
+                            <i class="bi bi-list-check me-2"></i>Misi
+                        </a>
+                        <a class="nav-link" href="#" id="rewardsLink">
+                            <i class="bi bi-gift-fill me-2"></i>Hadiah
+                        </a>
+                        <a class="nav-link" href="#" id="logoutLink">
+                            <i class="bi bi-box-arrow-right me-2"></i>Keluar
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Main Content -->
+                <div class="col-md-10 main-content">
+                    <!-- Dashboard View -->
+                    <div id="dashboardView" class="view">
+                        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+                            <div class="d-flex align-items-center">
+                                <span id="currentUserDisplay" class="me-3"></span>
+                                <img id="currentUserAvatar" class="user-avatar" src="https://picsum.photos/seed/user1/100/100.jpg" alt="User Avatar">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card border-left-primary shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                    Total Pelanggan</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalCustomers">0</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="bi bi-people-fill fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card border-left-success shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                    Total Poin Diberikan</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalPoints">0</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="bi bi-star-fill fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card border-left-info shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                    Misi Selesai</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalCompletedMissions">0</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="bi bi-check-circle-fill fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-3 col-md-6 mb-4">
+                                <div class="card border-left-warning shadow h-100 py-2">
+                                    <div class="card-body">
+                                        <div class="row no-gutters align-items-center">
+                                            <div class="col mr-2">
+                                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                    Rata-rata Poin</div>
+                                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="avgPoints">0</div>
+                                            </div>
+                                            <div class="col-auto">
+                                                <i class="bi bi-graph-up fa-2x text-gray-300"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Customer Points Chart -->
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Poin Pelanggan</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="customerPointsTable" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>Nama Pelanggan</th>
+                                                <th>Total Poin</th>
+                                                <th>Misi Selesai</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="customerPointsTableBody">
+                                            <!-- Will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customers View -->
+                    <div id="customersView" class="view hidden">
+                        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                            <h1 class="h3 mb-0 text-gray-800">Daftar Pelanggan</h1>
+                            <button class="btn btn-primary-custom" id="addCustomerBtn">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Pelanggan
+                            </button>
+                        </div>
+
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Data Pelanggan</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="customersTable" width="100%" cellspacing="0">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nama</th>
+                                                <th>Email</th>
+                                                <th>Telepon</th>
+                                                <th>Total Poin</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="customersTableBody">
+                                            <!-- Will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Detail View -->
+                    <div id="customerDetailView" class="view hidden">
+                        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                            <h1 class="h3 mb-0 text-gray-800">Detail Pelanggan</h1>
+                            <button class="btn btn-secondary" id="backToCustomersBtn">
+                                <i class="bi bi-arrow-left me-1"></i>Kembali
+                            </button>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-4 mb-4">
+                                <div class="card shadow">
+                                    <div class="card-header py-3">
+                                        <h6 class="m-0 font-weight-bold text-primary">Informasi Pelanggan</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <img id="customerDetailAvatar" class="user-avatar mb-3" src="https://picsum.photos/seed/customer1/200/200.jpg" alt="Customer Avatar">
+                                        <h5 id="customerDetailName"></h5>
+                                        <p class="text-muted" id="customerDetailEmail"></p>
+                                        <p class="text-muted" id="customerDetailPhone"></p>
+                                        <hr>
+                                        <div class="points-display" id="customerDetailPoints">0</div>
+                                        <p class="text-muted">Total Poin</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-8 mb-4">
+                                <div class="card shadow">
+                                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                                        <h6 class="m-0 font-weight-bold text-primary">Misi Pelanggan</h6>
+                                        <button class="btn btn-sm btn-success" id="saveMissionsBtn">
+                                            <i class="bi bi-check-circle me-1"></i>Simpan Perubahan
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="customerMissionsList">
+                                            <!-- Will be populated by JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Missions View -->
+                    <div id="missionsView" class="view hidden">
+                        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                            <h1 class="h3 mb-0 text-gray-800">Daftar Misi</h1>
+                            <button class="btn btn-primary-custom" id="addMissionBtn">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Misi
+                            </button>
+                        </div>
+
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Misi Loyalitas</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="missionsList">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rewards View -->
+                    <div id="rewardsView" class="view hidden">
+                        <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                            <h1 class="h3 mb-0 text-gray-800">Hadiah</h1>
+                            <button class="btn btn-primary-custom" id="addRewardBtn">
+                                <i class="bi bi-plus-circle me-1"></i>Tambah Hadiah
+                            </button>
+                        </div>
+
+                        <div class="card shadow mb-4">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Katalog Hadiah</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="rewardsList">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div class="modal fade" id="addCustomerModal" tabindex="-1" aria-labelledby="addCustomerModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCustomerModalLabel">Tambah Pelanggan Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addCustomerForm">
+                        <div class="mb-3">
+                            <label for="newCustomerName" class="form-label">Nama</label>
+                            <input type="text" class="form-control" id="newCustomerName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newCustomerEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="newCustomerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newCustomerPhone" class="form-label">Telepon</label>
+                            <input type="tel" class="form-control" id="newCustomerPhone" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary-custom" id="saveNewCustomerBtn">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data Storage
+        let currentUser = null;
+        let currentUserType = null;
+        let customers = [
+            {
+                id: 1,
+                name: "Ahmad Rizki",
+                email: "ahmad.rizki@example.com",
+                phone: "08123456789",
+                points: 180,
+                avatar: "https://picsum.photos/seed/ahmad/200/200.jpg",
+                missions: {
+                    purchase: true,
+                    follow: true,
+                    like: false,
+                    comment: false,
+                    story: false,
+                    game: true,
+                    googleReview: false,
+                    refer: false
+                }
+            },
+            {
+                id: 2,
+                name: "Siti Nurhaliza",
+                email: "siti.nur@example.com",
+                phone: "08234567890",
+                points: 260,
+                avatar: "https://picsum.photos/seed/siti/200/200.jpg",
+                missions: {
+                    purchase: true,
+                    follow: true,
+                    like: true,
+                    comment: true,
+                    story: false,
+                    game: false,
+                    googleReview: true,
+                    refer: false
+                }
+            },
+            {
+                id: 3,
+                name: "Budi Santoso",
+                email: "budi.santoso@example.com",
+                phone: "08345678901",
+                points: 340,
+                avatar: "https://picsum.photos/seed/budi/200/200.jpg",
+                missions: {
+                    purchase: true,
+                    follow: true,
+                    like: true,
+                    comment: true,
+                    story: true,
+                    game: true,
+                    googleReview: true,
+                    refer: false
+                }
+            }
+        ];
+
+        const missions = [
+            {
+                id: "purchase",
+                name: "Beli Kursus",
+                description: "Beli kursus senilai 1 juta",
+                points: 100,
+                icon: "bi-cart-fill",
+                iconClass: "icon-purchase"
+            },
+            {
+                id: "follow",
+                name: "Follow Instagram",
+                description: "Follow akun Instagram kami",
+                points: 20,
+                icon: "bi-instagram",
+                iconClass: "icon-instagram"
+            },
+            {
+                id: "like",
+                name: "Like Instagram Post",
+                description: "Like postingan Instagram kami",
+                points: 20,
+                icon: "bi-hand-thumbs-up-fill",
+                iconClass: "icon-instagram"
+            },
+            {
+                id: "comment",
+                name: "Comment Instagram Post",
+                description: "Berkomentar di postingan Instagram kami",
+                points: 20,
+                icon: "bi-chat-dots-fill",
+                iconClass: "icon-instagram"
+            },
+            {
+                id: "story",
+                name: "Instagram Story",
+                description: "Buat Instagram Story dengan tag lembaga kursus",
+                points: 20,
+                icon: "bi-camera-fill",
+                iconClass: "icon-instagram"
+            },
+            {
+                id: "game",
+                name: "Main Mini Game",
+                description: "Mainkan mini game monopoly",
+                points: 20,
+                icon: "bi-controller",
+                iconClass: "icon-game"
+            },
+            {
+                id: "googleReview",
+                name: "Google My Business Review",
+                description: "Beri komentar di Google My Business",
+                points: 30,
+                icon: "bi-google",
+                iconClass: "icon-google"
+            },
+            {
+                id: "refer",
+                name: "Refer Teman",
+                description: "Referensikan 1 teman untuk bergabung",
+                points: 100,
+                icon: "bi-person-plus-fill",
+                iconClass: "icon-refer"
+            }
+        ];
+
+        const rewards = [
+            {
+                id: 1,
+                name: "Diskon 10%",
+                description: "Dapatkan diskon 10% untuk pembelian kursus berikutnya",
+                pointsRequired: 200,
+                image: "https://picsum.photos/seed/reward1/300/200.jpg"
+            },
+            {
+                id: 2,
+                name: "Voucher Belanja Rp 50.000",
+                description: "Tukarkan poin dengan voucher belanja senilai Rp 50.000",
+                pointsRequired: 300,
+                image: "https://picsum.photos/seed/reward2/300/200.jpg"
+            },
+            {
+                id: 3,
+                name: "Kursus Gratis",
+                description: "Dapatkan 1 kursus gratis (pilih sendiri)",
+                pointsRequired: 500,
+                image: "https://picsum.photos/seed/reward3/300/200.jpg"
+            }
+        ];
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const dashboardView = document.getElementById('dashboardView');
+        const customersView = document.getElementById('customersView');
+        const customerDetailView = document.getElementById('customerDetailView');
+        const missionsView = document.getElementById('missionsView');
+        const rewardsView = document.getElementById('rewardsView');
+        const dashboardLink = document.getElementById('dashboardLink');
+        const customersLink = document.getElementById('customersLink');
+        const missionsLink = document.getElementById('missionsLink');
+        const rewardsLink = document.getElementById('rewardsLink');
+        const logoutLink = document.getElementById('logoutLink');
+        const currentUserDisplay = document.getElementById('currentUserDisplay');
+        const currentUserAvatar = document.getElementById('currentUserAvatar');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+
+        // Event Listeners
+        loginForm.addEventListener('submit', handleLogin);
+        dashboardLink.addEventListener('click', () => showView('dashboard'));
+        customersLink.addEventListener('click', () => showView('customers'));
+        missionsLink.addEventListener('click', () => showView('missions'));
+        rewardsLink.addEventListener('click', () => showView('rewards'));
+        logoutLink.addEventListener('click', handleLogout);
+        document.getElementById('addCustomerBtn').addEventListener('click', () => {
+            const modal = new bootstrap.Modal(document.getElementById('addCustomerModal'));
+            modal.show();
+        });
+        document.getElementById('saveNewCustomerBtn').addEventListener('click', addNewCustomer);
+        document.getElementById('backToCustomersBtn').addEventListener('click', () => showView('customers'));
+        document.getElementById('saveMissionsBtn').addEventListener('click', saveCustomerMissions);
+
+        // Functions
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+
+            // Simple authentication (in real app, this would be server-side)
+            if ((username === 'admin' && password === 'admin123' && userType === 'admin') ||
+                (username === 'customer1' && password === 'customer123' && userType === 'customer')) {
+                
+                currentUser = username;
+                currentUserType = userType;
+                
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                
+                currentUserDisplay.textContent = `${username} (${userType === 'admin' ? 'Admin' : 'Customer'})`;
+                
+                // If customer, set avatar to customer avatar
+                if (userType === 'customer') {
+                    currentUserAvatar.src = customers[0].avatar;
+                }
+                
+                updateDashboard();
+                showView('dashboard');
+                showNotification('Login berhasil!');
+            } else {
+                showNotification('Username atau password salah!', 'error');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            currentUserType = null;
+            
+            loginPage.classList.remove('hidden');
+            mainApp.classList.add('hidden');
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            showNotification('Anda telah keluar dari sistem');
+        }
+
+        function showView(viewName) {
+            // Hide all views
+            dashboardView.classList.add('hidden');
+            customersView.classList.add('hidden');
+            customerDetailView.classList.add('hidden');
+            missionsView.classList.add('hidden');
+            rewardsView.classList.add('hidden');
+            
+            // Remove active class from all nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Show selected view and set active nav link
+            switch(viewName) {
+                case 'dashboard':
+                    dashboardView.classList.remove('hidden');
+                    dashboardLink.classList.add('active');
+                    updateDashboard();
+                    break;
+                case 'customers':
+                    customersView.classList.remove('hidden');
+                    customersLink.classList.add('active');
+                    renderCustomersTable();
+                    break;
+                case 'missions':
+                    missionsView.classList.remove('hidden');
+                    missionsLink.classList.add('active');
+                    renderMissionsList();
+                    break;
+                case 'rewards':
+                    rewardsView.classList.remove('hidden');
+                    rewardsLink.classList.add('active');
+                    renderRewardsList();
+                    break;
+            }
+        }
+
+        function updateDashboard() {
+            // Calculate statistics
+            const totalCustomers = customers.length;
+            const totalPoints = customers.reduce((sum, customer) => sum + customer.points, 0);
+            const totalCompletedMissions = customers.reduce((sum, customer) => {
+                const completed = Object.values(customer.missions).filter(mission => mission === true).length;
+                return sum + completed;
+            }, 0);
+            const avgPoints = totalCustomers > 0 ? Math.round(totalPoints / totalCustomers) : 0;
+            
+            // Update dashboard stats
+            document.getElementById('totalCustomers').textContent = totalCustomers;
+            document.getElementById('totalPoints').textContent = totalPoints;
+            document.getElementById('totalCompletedMissions').textContent = totalCompletedMissions;
+            document.getElementById('avgPoints').textContent = avgPoints;
+            
+            // Update customer points table
+            renderCustomerPointsTable();
+        }
+
+        function renderCustomerPointsTable() {
+            const tableBody = document.getElementById('customerPointsTableBody');
+            tableBody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const completedMissions = Object.values(customer.missions).filter(mission => mission === true).length;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.name}</td>
+                    <td>${customer.points}</td>
+                    <td>${completedMissions} / ${missions.length}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewCustomerDetail(${customer.id})">
+                            <i class="bi bi-eye"></i> Lihat Detail
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function renderCustomersTable() {
+            const tableBody = document.getElementById('customersTableBody');
+            tableBody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${customer.id}</td>
+                    <td>${customer.name}</td>
+                    <td>${customer.email}</td>
+                    <td>${customer.phone}</td>
+                    <td>${customer.points}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewCustomerDetail(${customer.id})">
+                            <i class="bi bi-eye"></i> Lihat Detail
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function viewCustomerDetail(customerId) {
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            // Update customer detail view
+            document.getElementById('customerDetailAvatar').src = customer.avatar;
+            document.getElementById('customerDetailName').textContent = customer.name;
+            document.getElementById('customerDetailEmail').textContent = customer.email;
+            document.getElementById('customerDetailPhone').textContent = customer.phone;
+            document.getElementById('customerDetailPoints').textContent = customer.points;
+            
+            // Render customer missions
+            renderCustomerMissions(customer);
+            
+            // Show customer detail view
+            showView('customerDetail');
+            
+            // Store current customer ID for saving missions
+            document.getElementById('saveMissionsBtn').setAttribute('data-customer-id', customerId);
+        }
+
+        function renderCustomerMissions(customer) {
+            const missionsList = document.getElementById('customerMissionsList');
+            missionsList.innerHTML = '';
+            
+            missions.forEach(mission => {
+                const isCompleted = customer.missions[mission.id];
+                const missionItem = document.createElement('div');
+                missionItem.className = `mission-item ${isCompleted ? 'completed' : ''}`;
+                
+                missionItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="mission-icon ${mission.iconClass}">
+                            <i class="${mission.icon}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">${mission.name}</h5>
+                            <p class="mb-0 text-muted">${mission.description}</p>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge-points me-3">${mission.points} poin</span>
+                            ${currentUserType === 'admin' ? `
+                                <div class="form-check">
+                                    <input class="form-check-input mission-checkbox" type="checkbox" 
+                                           id="mission-${mission.id}" 
+                                           data-mission-id="${mission.id}" 
+                                           ${isCompleted ? 'checked' : ''}>
+                                    <label class="form-check-label" for="mission-${mission.id}">
+                                        Selesai
+                                    </label>
+                                </div>
+                            ` : `
+                                ${isCompleted ? 
+                                    '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Selesai</span>' : 
+                                    '<span class="badge bg-secondary">Belum Selesai</span>'
+                                }
+                            `}
+                        </div>
+                    </div>
+                `;
+                
+                missionsList.appendChild(missionItem);
+            });
+        }
+
+        function saveCustomerMissions() {
+            const customerId = parseInt(document.getElementById('saveMissionsBtn').getAttribute('data-customer-id'));
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) return;
+            
+            // Get all mission checkboxes
+            const missionCheckboxes = document.querySelectorAll('.mission-checkbox');
+            let totalPoints = 0;
+            
+            missionCheckboxes.forEach(checkbox => {
+                const missionId = checkbox.getAttribute('data-mission-id');
+                const mission = missions.find(m => m.id === missionId);
+                const isCompleted = checkbox.checked;
+                
+                customer.missions[missionId] = isCompleted;
+                
+                if (isCompleted) {
+                    totalPoints += mission.points;
+                }
+            });
+            
+            // Update customer points
+            customer.points = totalPoints;
+            
+            // Update customer detail view
+            document.getElementById('customerDetailPoints').textContent = customer.points;
+            
+            // Show notification
+            showNotification('Misi pelanggan berhasil diperbarui!');
+            
+            // Update dashboard
+            updateDashboard();
+        }
+
+        function renderMissionsList() {
+            const missionsList = document.getElementById('missionsList');
+            missionsList.innerHTML = '';
+            
+            missions.forEach(mission => {
+                const missionItem = document.createElement('div');
+                missionItem.className = 'mission-item';
+                
+                missionItem.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <div class="mission-icon ${mission.iconClass}">
+                            <i class="${mission.icon}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="mb-1">${mission.name}</h5>
+                            <p class="mb-0 text-muted">${mission.description}</p>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="badge-points">${mission.points} poin</span>
+                        </div>
+                    </div>
+                `;
+                
+                missionsList.appendChild(missionItem);
+            });
+        }
+
+        function renderRewardsList() {
+            const rewardsList = document.getElementById('rewardsList');
+            rewardsList.innerHTML = '';
+            
+            rewards.forEach(reward => {
+                const rewardCard = document.createElement('div');
+                rewardCard.className = 'col-md-4 mb-4';
+                
+                rewardCard.innerHTML = `
+                    <div class="card h-100">
+                        <img src="${reward.image}" class="card-img-top" alt="${reward.name}">
+                        <div class="card-body">
+                            <h5 class="card-title">${reward.name}</h5>
+                            <p class="card-text">${reward.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">${reward.pointsRequired} poin</span>
+                                <button class="btn btn-sm btn-outline-primary">Tukar</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                rewardsList.appendChild(rewardCard);
+            });
+        }
+
+        function addNewCustomer() {
+            const name = document.getElementById('newCustomerName').value;
+            const email = document.getElementById('newCustomerEmail').value;
+            const phone = document.getElementById('newCustomerPhone').value;
+            
+            if (!name || !email || !phone) {
+                showNotification('Semua field harus diisi!', 'error');
+                return;
+            }
+            
+            const newCustomer = {
+                id: customers.length + 1,
+                name: name,
+                email: email,
+                phone: phone,
+                points: 0,
+                avatar: `https://picsum.photos/seed/${name.replace(/\s/g, '')}/200/200.jpg`,
+                missions: {
+                    purchase: false,
+                    follow: false,
+                    like: false,
+                    comment: false,
+                    story: false,
+                    game: false,
+                    googleReview: false,
+                    refer: false
+                }
+            };
+            
+            customers.push(newCustomer);
+            
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addCustomerModal'));
+            modal.hide();
+            
+            // Reset form
+            document.getElementById('addCustomerForm').reset();
+            
+            // Show notification
+            showNotification('Pelanggan baru berhasil ditambahkan!');
+            
+            // Update views
+            updateDashboard();
+            renderCustomersTable();
+        }
+
+        function showNotification(message, type = 'success') {
+            notificationText.textContent = message;
+            
+            // Update notification style based on type
+            notification.className = 'notification show';
+            if (type === 'error') {
+                notification.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+            } else {
+                notification.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+            }
+            
+            // Hide notification after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
